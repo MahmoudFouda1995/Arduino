@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حساب استهلاك الطاقة الكهربائية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* تنسيقات عامة معزولة */
+        .energy-calculator-container {
+            --main-color: #0ea5e9;
+            --secondary-color: #0284c7;
+            --accent-color: #10b981;
+            --danger-color: #e53e3e;
+            --light-bg: #f0f9ff;
+            --text-color: #0f172a;
+            --border-color: #bae6fd;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            max-width: 100%;
+            margin: 20px auto;
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 16px;
+            border: 2px solid var(--main-color);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            color: var(--text-color);
+            line-height: 1.6;
+            isolation: isolate;
+        }
+        
+        .energy-calculator-container *,
+        .energy-calculator-container *::before,
+        .energy-calculator-container *::after {
+            box-sizing: border-box;
+        }
+        
+        .energy-calculator-container h1 {
+            text-align: center;
+            color: var(--main-color);
+            margin-bottom: 30px;
+            font-size: 28px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+            font-weight: 700;
+        }
+        
+        .energy-calculator-container h2 {
+            color: #4a5568;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-top: 25px;
+            font-size: 22px;
+            font-weight: 600;
+        }
+        
+        .energy-calculator-container .form-group {
+            margin-bottom: 18px;
+        }
+        
+        .energy-calculator-container label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+        
+        .energy-calculator-container input, 
+        .energy-calculator-container select, 
+        .energy-calculator-container button {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 16px;
+            background-color: #fff;
+            transition: border-color 0.2s;
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .energy-calculator-container input:focus, 
+        .energy-calculator-container select:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.2);
+        }
+        
+        .energy-calculator-container button {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.2s;
+            font-weight: 600;
+        }
+        
+        .energy-calculator-container button:hover {
+            background-color: var(--main-color);
+        }
+        
+        .energy-calculator-container .device {
+            background-color: var(--light-bg);
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .energy-calculator-container .device-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .energy-calculator-container .remove-btn {
+            background-color: var(--danger-color);
+            width: auto;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+        
+        .energy-calculator-container .remove-btn:hover {
+            background-color: #c53030;
+        }
+        
+        .energy-calculator-container .result {
+            margin-top: 30px;
+            padding: 25px;
+            background-color: var(--accent-color);
+            color: white;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+        
+        .energy-calculator-container .devices-container {
+            margin-top: 20px;
+        }
+        
+        .energy-calculator-container .summary {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f0fff4;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-color);
+            color: var(--text-color);
+        }
+        
+        .energy-calculator-container .predefined-devices {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .energy-calculator-container .device-card {
+            background-color: #ebf8ff;
+            border-radius: 8px;
+            padding: 18px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            border: 1px solid #bee3f8;
+        }
+        
+        .energy-calculator-container .device-card:hover {
+            transform: translateY(-3px);
+            background-color: #bee3f8;
+        }
+        
+        .energy-calculator-container .device-card h3 {
+            margin: 0 0 12px 0;
+            color: var(--main-color);
+            font-size: 18px;
+        }
+        
+        .energy-calculator-container .device-card p {
+            margin: 6px 0;
+            color: #4a5568;
+            font-size: 14px;
+        }
+        
+        .energy-calculator-container .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--secondary-color);
+        }
+        
+        .energy-calculator-container .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            background-color: #edf2f7;
+            border-radius: 6px 6px 0 0;
+            margin-left: 5px;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        
+        .energy-calculator-container .tab.active {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .energy-calculator-container .tab-content {
+            display: none;
+        }
+        
+        .energy-calculator-container .tab-content.active {
+            display: block;
+        }
+        
+        .energy-calculator-container #no-devices-msg {
+            text-align: center;
+            padding: 20px;
+            background-color: var(--light-bg);
+            border-radius: 8px;
+            color: #718096;
+            border: 1px dashed var(--border-color);
+        }
+        
+        /* زر الطباعة */
+        .print-btn {
+            background-color: #718096 !important;
+            margin-top: 20px;
+        }
+        
+        .print-btn:hover {
+            background-color: #4a5568 !important;
+        }
+        
+        /* تنسيقات الطباعة */
+        @media print {
+            @page {
+                size: A4;
+                margin: 15mm 10mm;
+            }
+            
+            body, html {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+                font-family: 'Cairo', sans-serif;
+            }
+            
+            body * {
+                visibility: hidden;
+            }
+
+            .print-header, .print-header *,
+            .print-footer, .print-footer *,
+            #calculator-container,
+            #result, #result * {
+                visibility: visible;
+            }
+            
+            /* طباعة الهيدر مع اللوجو */
+            .print-header {
+                display: block !important;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                text-align: center;
+                padding: 10px 0;
+                border-bottom: 2px solid #2b6cb0;
+                margin-bottom: 20px;
+                background-color: white;
+                z-index: 1000;
+            }
+            
+            .print-logo {
+                height: 60px;
+                margin-bottom: 10px;
+            }
+            
+            .print-title {
+                font-size: 22px;
+                color: #2b6cb0;
+                margin: 0;
+                font-weight: bold;
+            }
+            
+            .print-subtitle {
+                font-size: 16px;
+                color: #4a5568;
+                margin: 5px 0 0 0;
+            }
+            
+            .print-date {
+                font-size: 14px;
+                color: #718096;
+                margin: 5px 0 0 0;
+            }
+            
+            .energy-calculator-container {
+                box-shadow: none;
+                padding: 0;
+                margin: 0;
+                width: 100%;
+                position: absolute;
+                top: 90px;
+                left: 0;
+                right: 0;
+            }
+            
+            .direction-toggle,
+            .tab,
+            .remove-btn,
+            #calculate,
+            .print-btn,
+            input,
+            .device-card,
+            #no-devices-msg,
+            .tabs,
+            .tab-content,
+            #custom,
+            #predefined {
+                display: none !important;
+            }
+            
+            .result {
+                display: block !important;
+                background-color: white !important;
+                color: black !important;
+                padding: 15px !important;
+                margin-top: 20px !important;
+                page-break-inside: avoid;
+            }
+            
+            .summary {
+                background-color: #f8f8f8 !important;
+                border: 1px solid #ddd !important;
+                page-break-inside: avoid;
+            }
+            
+            h1, h2, h3 {
+                color: black !important;
+                page-break-after: avoid;
+            }
+            
+            .device {
+                page-break-inside: avoid;
+            }
+            
+            /* طباعة الفوتر */
+            .print-footer {
+                display: block !important;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                text-align: center;
+                padding: 10px 0;
+                border-top: 1px solid #ddd;
+                font-size: 12px;
+                color: #718096;
+                background-color: white;
+            }
+        }
+        
+        /* إخفاء عناصر الطباعة في الوضع العادي */
+        .print-header, .print-footer {
+            display: none;
+        }
+        
+        /* دعم LTR */
+        .energy-calculator-container[dir="ltr"] {
+            text-align: left;
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .energy-calculator-container[dir="ltr"] .device {
+            border-left: none;
+            border-right: 4px solid var(--secondary-color);
+        }
+        
+        .energy-calculator-container[dir="ltr"] .summary {
+            border-left: none;
+            border-right: 4px solid var(--accent-color);
+        }
+        
+        .energy-calculator-container[dir="ltr"] .tab {
+            margin-left: 0;
+            margin-right: 5px;
+        }
+        
+        /* زر التبديل بين RTL وLTR */
+        .direction-toggle {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: var(--light-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-size: 14px;
+            z-index: 100;
+        }
+        
+        @media (max-width: 768px) {
+            .energy-calculator-container {
+                padding: 18px;
+                margin: 15px;
+            }
+            
+            .energy-calculator-container .predefined-devices {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .energy-calculator-container .device-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .energy-calculator-container .remove-btn {
+                margin-top: 12px;
+            }
+            
+            .energy-calculator-container .tabs {
+                flex-direction: column;
+            }
+            
+            .energy-calculator-container .tab {
+                margin-bottom: 5px;
+                margin-left: 0;
+                border-radius: 6px;
+            }
+            
+            .energy-calculator-container[dir="ltr"] .tab {
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="direction-toggle" onclick="toggleDirection()">تبديل الاتجاه (LTR/RTL)</button>
+
+    <!-- عناصر الطباعة -->
+    <div class="print-header">
+        <!-- اللوجو - يمكن استبداله بلوجو حقيقي -->
+        <svg class="print-logo" viewBox="0 0 100 20" xmlns="https://ekostra.com/wp-content/uploads/2025/07/logo-1.png">
+            <path d="M10,10 L20,5 L30,10 L40,5 L50,10 L60,5 L70,10 L80,5 L90,10" stroke="#2b6cb0" stroke-width="2" fill="none"/>
+            <circle cx="10" cy="10" r="3" fill="#4299e1"/>
+            <circle cx="30" cy="10" r="3" fill="#4299e1"/>
+            <circle cx="50" cy="10" r="3" fill="#4299e1"/>
+            <circle cx="70" cy="10" r="3" fill="#4299e1"/>
+            <circle cx="90" cy="10" r="3" fill="#4299e1"/>
+            <text x="50" y="18" text-anchor="middle" font-size="4" fill="#2b6cb0">Energy Calculator</text>
+        </svg>
+        <h1 class="print-title">تقرير استهلاك الطاقة الكهربائية</h1>
+        <p class="print-subtitle">تم إنشاء التقرير بواسطة موقع ekostra.com أكوسترا إلكترونيكس</p>
+        <p class="print-date" id="print-date"></p>
+    </div>
+    
+    <div class="print-footer">
+        <p>تم إنشاء هذا التقرير بواسطة موقع ekostra.com أكوسترا إلكترونيكس | تاريخ الطباعة: <span id="print-footer-date"></span></p>
+    </div>
+
+    <div class="energy-calculator-container" id="calculator-container" dir="rtl">
+        <h1>حساب استهلاك الطاقة الكهربائية</h1>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="predefined">الأجهزة المسبقة</div>
+            <div class="tab" data-tab="custom">إضافة جهاز مخصص</div>
+        </div>
+        
+        <div class="tab-content active" id="predefined">
+            <h2>اختر من الأجهزة الشائعة</h2>
+            <p>انقر على أي جهاز لإضافته إلى قائمة الأجهزة</p>
+            
+            <div class="predefined-devices">
+                <div class="device-card" data-name="مكيف هواء" data-power="2.5" data-hours="6">
+                    <h3>مكيف هواء</h3>
+                    <p>الاستهلاك: 2.5 كيلووات/ساعة</p>
+                    <p>الساعات: 6 ساعات يومياً</p>
+                </div>
+                
+                <div class="device-card" data-name="غسالة أطباق" data-power="1.8" data-hours="2">
+                    <h3>غسالة أطباق</h3>
+                    <p>الاستهلاك: 1.8 كيلووات/ساعة</p>
+                    <p>الساعات: 2 ساعة يومياً</p>
+                </div>
+                
+                <div class="device-card" data-name="ثلاجة" data-power="1.2" data-hours="24">
+                    <h3>ثلاجة</h3>
+                    <p>الاستهلاك: 1.2 كيلووات/ساعة</p>
+                    <p>الساعات: 24 ساعة يومياً</p>
+                </div>
+                
+                <div class="device-card" data-name="غسالة ملابس" data-power="1.5" data-hours="1.5">
+                    <h3>غسالة ملابس</h3>
+                    <p>الاستهلاك: 1.5 كيلووات/ساعة</p>
+                    <p>الساعات: 1.5 ساعة يومياً</p>
+                </div>
+                
+                <div class="device-card" data-name="ميكروويف" data-power="1.2" data-hours="0.5">
+                    <h3>ميكروويف</h3>
+                    <p>الاستهلاك: 1.2 كيلووات/ساعة</p>
+                    <p>الساعات: 0.5 ساعة يومياً</p>
+                </div>
+                
+                <div class="device-card" data-name="تلفزيون" data-power="0.15" data-hours="5">
+                    <h3>تلفزيون</h3>
+                    <p>الاستهلاك: 0.15 كيلووات/ساعة</p>
+                    <p>الساعات: 5 ساعات يومياً</p>
+                </div>
+                
+                <div class="device-card" data-name="حاسوب" data-power="0.2" data-hours="8">
+                    <h3>حاسوب</h3>
+                    <p>الاستهلاك: 0.2 كيلووات/ساعة</p>
+                    <p>الساعات: 8 ساعات يومياً</p>
+                </div>
+                
+                <div class="device-card" data-name="سخان مياه" data-power="3" data-hours="2">
+                    <h3>سخان مياه</h3>
+                    <p>الاستهلاك: 3 كيلووات/ساعة</p>
+                    <p>الساعات: 2 ساعة يومياً</p>
+                </div>
+
+                <div class="device-card" data-name="مروحة سقف" data-power="0.075" data-hours="8">
+                    <h3>مروحة سقف</h3>
+                    <p>الاستهلاك: 0.075 كيلووات/ساعة</p>
+                    <p>الساعات: 8 ساعات يومياً</p>
+                </div>
+
+                <div class="device-card" data-name="مصباح LED" data-power="0.01" data-hours="5">
+                    <h3>مصباح LED</h3>
+                    <p>الاستهلاك: 0.01 كيلووات/ساعة</p>
+                    <p>الساعات: 5 ساعات يومياً</p>
+                </div>
+
+            </div>
+        </div>
+        
+        <div class="tab-content" id="custom">
+            <h2>إضافة جهاز مخصص</h2>
+            
+            <div class="form-group">
+                <label for="custom-name">اسم الجهاز:</label>
+                <input type="text" id="custom-name" placeholder="أدخل اسم الجهاز">
+            </div>
+            
+            <div class="form-group">
+                <label for="custom-power">استهلاك الطاقة (كيلووات/ساعة):</label>
+                <input type="number" id="custom-power" min="0" step="0.01" placeholder="أدخل استهلاك الطاقة">
+            </div>
+            
+            <div class="form-group">
+                <label for="custom-hours">ساعات العمل اليومية:</label>
+                <input type="number" id="custom-hours" min="0" step="0.5" placeholder="أدخل عدد الساعات">
+            </div>
+
+            <div class="form-group">
+                <label for="custom-quantity">عدد الأجهزة:</label>
+                <input type="number" id="custom-quantity" min="1" step="1" value="1">
+            </div>
+            
+            <button id="add-custom-device">إضافة الجهاز المخصص</button>
+        </div>
+        
+        <div class="form-group">
+            <label for="days">عدد الأيام في الشهر:</label>
+            <input type="number" id="days" min="1" max="31" value="30">
+        </div>
+        
+        <h2>الأجهزة المضافة</h2>
+        <div class="devices-container" id="devices-container">
+            <p id="no-devices-msg">لم يتم إضافة أي أجهزة بعد. اختر من الأجهزة المسبقة أو أضف جهازاً مخصصاً.</p>
+        </div>
+        
+        <div class="form-group">
+            <button id="calculate">حساب الاستهلاك</button>
+        </div>
+        
+        <div class="result" id="result">
+            <!-- سيتم عرض النتيجة هنا -->
+        </div>
+        
+        <div class="form-group">
+            <button id="print-btn" class="print-btn">طباعة النتيجة</button>
+        </div>
+    </div>
+
+    <script>
+        // دالة التبديل بين RTL وLTR
+        function toggleDirection() {
+            const container = document.getElementById('calculator-container');
+            const currentDir = container.getAttribute('dir');
+            const newDir = currentDir === 'rtl' ? 'ltr' : 'rtl';
+            container.setAttribute('dir', newDir);
+            
+            const toggleBtn = document.querySelector('.direction-toggle');
+            toggleBtn.textContent = newDir === 'rtl' ? 'تبديل الاتجاه (LTR/RTL)' : 'Toggle Direction (RTL/LTR)';
+        }
+        
+        // دالة الطباعة
+        function printResult() {
+            // تحديث التاريخ في الهيدر والفوتر
+            const now = new Date();
+            const dateString = now.toLocaleDateString('ar-SA', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                weekday: 'long'
+            });
+            
+            document.getElementById('print-date').textContent = dateString;
+            document.getElementById('print-footer-date').textContent = dateString;
+            
+            window.print();
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const devicesContainer = document.getElementById('devices-container');
+            const calculateBtn = document.getElementById('calculate');
+            const resultDiv = document.getElementById('result');
+            const daysInput = document.getElementById('days');
+            const noDevicesMsg = document.getElementById('no-devices-msg');
+            const tabs = document.querySelectorAll('.energy-calculator-container .tab');
+            const tabContents = document.querySelectorAll('.energy-calculator-container .tab-content');
+            const predefinedDevices = document.querySelectorAll('.energy-calculator-container .device-card');
+            const addCustomDeviceBtn = document.getElementById('add-custom-device');
+            const printBtn = document.getElementById('print-btn');
+            
+            let deviceCount = 0;
+            let devices = [];
+            
+            // إضافة حدث الطباعة
+            printBtn.addEventListener('click', printResult);
+            
+            // إدارة التبويبات
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // إزالة النشاط من جميع التبويبات والمحتويات
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(tc => tc.classList.remove('active'));
+                    
+                    // إضافة النشاط للتبويب والمحتوى المحدد
+                    this.classList.add('active');
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+            
+            // إضافة أجهزة مسبقة
+            predefinedDevices.forEach(device => {
+                device.addEventListener('click', function() {
+                    const name = this.getAttribute('data-name');
+                    const power = parseFloat(this.getAttribute('data-power'));
+                    const hours = parseFloat(this.getAttribute('data-hours'));
+                    let quantity = parseInt(prompt('أدخل عدد الأجهزة', '1'));
+                    if (isNaN(quantity) || quantity <= 0) quantity = 1;
+                    
+                    addDevice(name, power, hours, quantity);
+                });
+            });
+            
+            // إضافة جهاز مخصص
+            addCustomDeviceBtn.addEventListener('click', function() {
+                const name = document.getElementById('custom-name').value;
+                const power = parseFloat(document.getElementById('custom-power').value);
+                const hours = parseFloat(document.getElementById('custom-hours').value);
+                const quantity = parseInt(document.getElementById('custom-quantity').value);
+                
+                if (!name || isNaN(power) || isNaN(hours) || isNaN(quantity) || power <= 0 || hours <= 0 || quantity <= 0) {
+                    alert('يرجى ملء جميع الحقول بشكل صحيح');
+                    return;
+                }
+                
+                addDevice(name, power, hours, quantity);
+                
+                // مسح الحقول بعد الإضافة
+                document.getElementById('custom-name').value = '';
+                document.getElementById('custom-power').value = '';
+                document.getElementById('custom-hours').value = '';
+                document.getElementById('custom-quantity').value = '1';
+            });
+            
+            // دالة لإضافة جهاز
+            function addDevice(name, power, hours, quantity = 1) {
+                deviceCount++;
+                
+                if (noDevicesMsg) {
+                    noDevicesMsg.style.display = 'none';
+                }
+                
+                const deviceId = `device-${deviceCount}`;
+                
+                const deviceDiv = document.createElement('div');
+                deviceDiv.className = 'device';
+                deviceDiv.id = deviceId;
+                deviceDiv.innerHTML = `
+                    <div class="device-header">
+                        <h3>${name}</h3>
+                        <button class="remove-btn">إزالة</button>
+                    </div>
+                    <div class="form-group">
+                        <label>استهلاك الطاقة (كيلووات/ساعة):</label>
+                        <input type="number" value="${power}" min="0" step="0.1" onchange="updateDevice('${deviceId}', 'power', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>ساعات العمل اليومية:</label>
+                        <input type="number" value="${hours}" min="0" step="0.5" onchange="updateDevice('${deviceId}', 'hours', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>عدد الأجهزة:</label>
+                        <input type="number" value="${quantity}" min="1" step="1" onchange="updateDevice('${deviceId}', 'quantity', this.value)">
+                    </div>
+                `;
+                
+                devicesContainer.appendChild(deviceDiv);
+                
+                // تخزين بيانات الجهاز
+                devices.push({
+                    id: deviceId,
+                    name: name,
+                    power: power,
+                    hours: hours,
+                    quantity: quantity
+                });
+                
+                // إضافة حدث لإزالة الجهاز
+                const removeBtn = deviceDiv.querySelector('.remove-btn');
+                removeBtn.addEventListener('click', function() {
+                    devicesContainer.removeChild(deviceDiv);
+                    devices = devices.filter(d => d.id !== deviceId);
+                    
+                    if (devices.length === 0 && noDevicesMsg) {
+                        noDevicesMsg.style.display = 'block';
+                    }
+                });
+            }
+            
+            // دالة لتحديث بيانات الجهاز
+            window.updateDevice = function(deviceId, field, value) {
+                const device = devices.find(d => d.id === deviceId);
+                if (device) {
+                    device[field] = parseFloat(value);
+                }
+            };
+            
+            // حساب الاستهلاك
+            calculateBtn.addEventListener('click', function() {
+                const days = parseInt(daysInput.value);
+                if (isNaN(days) || days <= 0) {
+                    alert('يرجى إدخال عدد أيام صحيح');
+                    return;
+                }
+                
+                if (devices.length === 0) {
+                    alert('يرجى إضافة جهاز واحد على الأقل');
+                    return;
+                }
+                
+                // حساب الاستهلاك الإجمالي
+                let totalConsumption = 0;
+                let resultHTML = `<h2>نتيجة حساب الاستهلاك</h2>`;
+                resultHTML += `<div class="summary">`;
+                resultHTML += `<p><strong>عدد الأيام:</strong> ${days} يوم</p>`;
+                resultHTML += `<p><strong>عدد الأجهزة:</strong> ${devices.length} جهاز</p>`;
+                
+                resultHTML += `<h3>تفاصيل استهلاك الأجهزة:</h3>`;
+                resultHTML += `<ul style="list-style-type: none; padding: 0;">`;
+                
+                devices.forEach(device => {
+                    const deviceConsumption = device.power * device.hours * days * device.quantity;
+                    totalConsumption += deviceConsumption;
+                    resultHTML += `<li style="padding: 8px; border-bottom: 1px solid #e2e8f0;">${device.name} (عدد ${device.quantity}): <strong>${deviceConsumption.toFixed(2)}</strong> كيلووات</li>`;
+                });
+                
+                resultHTML += `</ul>`;
+                resultHTML += `<h3 style="margin-top: 20px;">الاستهلاك الإجمالي للشهر: <strong>${totalConsumption.toFixed(2)}</strong> كيلووات</h3>`;
+                resultHTML += `</div>`;
+                
+                resultDiv.innerHTML = resultHTML;
+                resultDiv.style.display = 'block';
+                
+                // التمرير إلى النتيجة
+                resultDiv.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>
